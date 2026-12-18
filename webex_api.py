@@ -8,6 +8,7 @@ import urllib.parse
 import urllib.request
 
 BASE = "https://webexapis.com/v1"
+ANALYTICS_BASE = "https://analytics.webexapis.com/v1"
 LIVE_PATH = "/livemonitoring/liveMeetingsByCountry"
 
 
@@ -29,12 +30,50 @@ def request(url, token=None, body=None):
         with urllib.request.urlopen(req, timeout=15) as result:
             return json.load(result)
     except urllib.error.HTTPError as error:
+        print("Request URL:", req.full_url)
+        print("Request Method:", req.get_method())
+        print("HTTP Status:", error.code)
+        print("Response Body:", error.read().decode(
+            "utf-8", errors="replace"
+        ))
+
         raise APIError(error.code, error.headers.get("Retry-After")) from None
+        
 
 
 def live_monitoring(token, site_url=""):
-    return request(BASE + LIVE_PATH, token, {"siteUrl": site_url} if site_url else {})
+    url = (
+        "https://analytics.webexapis.com/v1/"
+        "livemonitoring/liveMeetingsByCountry"
+    )
 
+    payload = {"siteUrl": site_url} if site_url else {}
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+        },
+        method="POST"
+    )
+
+    print("Live API URL:", url, flush=True)
+    print("Payload:", payload, flush=True)
+
+    try:
+        with urllib.request.urlopen(req, timeout=30) as response:
+            print("HTTP Status:", response.status, flush=True)
+            return json.load(response)
+
+    except urllib.error.HTTPError as error:
+        print(error.read().decode("utf-8"), flush=True)
+        raise APIError(
+            error.code,
+            error.headers.get("Retry-After")
+        ) from None
 
 def status():
     return request("https://status.webex.com/components.json")
