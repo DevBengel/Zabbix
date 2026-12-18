@@ -1,0 +1,10 @@
+{
+  "dashboard_port": 8080,
+  "mock_zabbix_port": 10051,
+  "zabbix_technical_host": "Webex Meetings",
+  "site_url": "",
+  "live_interval_seconds": 65,
+  "demo_interval_seconds": 3,
+  "poor_quality_warning_percent": 5,
+  "webhook_port": 8766
+}
